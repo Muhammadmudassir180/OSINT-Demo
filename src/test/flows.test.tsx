@@ -158,3 +158,44 @@ describe('Intelligence Hub board', () => {
     expect(screen.getByRole('heading', { name: 'Regional Freight Network Review' })).toBeTruthy();
   });
 });
+
+// Text and label queries here: role queries over these large pages are slow in jsdom.
+describe('Entity Archive → crawl results', () => {
+  it('opens a completed crawl and moves between the three result views', async () => {
+    const user = userEvent.setup();
+    renderAt('/archive/x');
+    await user.click((await screen.findAllByText('Kara Vellin', {}, { timeout: 8000 }))[0]);
+    await user.click(await screen.findByText('View crawl results'));
+    expect(await screen.findByText('Target profile analysis', {}, { timeout: 8000 })).toBeTruthy();
+    await user.click(screen.getByText('Target tweet analysis'));
+    expect(await screen.findByText('Target tweets')).toBeTruthy();
+    await user.click(screen.getAllByText('View tweet & replies')[0]);
+    expect(await screen.findByText(/^Tweet.*of 312$/)).toBeTruthy(); // the seed job collected 312 tweets
+    expect(screen.getByLabelText('Previous tweet').hasAttribute('disabled')).toBe(true);
+    await user.click(screen.getByLabelText('Next tweet'));
+    expect(screen.getByLabelText('Previous tweet').hasAttribute('disabled')).toBe(false);
+  }, 60000);
+});
+
+describe('Intelligence Hub → investigation results', () => {
+  it('opens results for a completed case and links through to crawl results', async () => {
+    const user = userEvent.setup();
+    renderAt('/hub');
+    await user.click(await screen.findByText('Cross-Platform Username Correlation', {}, { timeout: 8000 }));
+    expect(await screen.findByText('Key findings', {}, { timeout: 8000 })).toBeTruthy();
+    await user.click(screen.getByText('Identity resolution'));
+    expect(await screen.findByText('@trennick')).toBeTruthy();
+    await user.click(screen.getByText('Link analysis'));
+    await user.click(await screen.findByLabelText('X (Twitter) account @kara_vellin'));
+    await user.click(await screen.findByText('Crawl results'));
+    expect(await screen.findByText('Target tweet analysis', {}, { timeout: 8000 })).toBeTruthy();
+  }, 60000);
+
+  it('keeps the case dialog for cases that are still open', async () => {
+    const user = userEvent.setup();
+    renderAt('/hub');
+    const titles = await screen.findAllByText('Regional Freight Network Review', {}, { timeout: 8000 });
+    await user.click(titles.find((el) => el.closest('main'))!);
+    expect(await screen.findByText('Case information')).toBeTruthy();
+  }, 60000);
+});

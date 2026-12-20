@@ -8,7 +8,7 @@ npm install
 npm run dev        # http://localhost:5173 with hot reload
 npm run build      # type-check + production build into dist/
 npm run preview    # serve dist/ at http://localhost:4173
-          # unit + UI flow tests (vitest)
+npm test           # unit + UI flow tests (vitest)
 ```
 
 
@@ -25,3 +25,14 @@ to show it again (demo MFA code `123456`).
 - `src/lib/osint.ts` – search matching, crawl progress, storage, CSV export (pure functions, tested)
 - `src/pages/` – one lazily loaded file per page; `src/dialogs/` – all dialogs
 - `src/theme.tsx` – Blueprint-based dark/light palette, IBM Plex type, Carbon motion timings
+- `src/lib/results.ts` – simulated crawl results (profile, posts, comments, activity), generated from the job ID so they never change
+- `src/data/caseResults.ts` – results for the completed seed investigations (findings, entities, links, identity matching, evidence)
+
+## Results pages
+
+- **Crawl results** (`/archive/:platform/:jobId`): open a completed Facebook, Instagram, X or TikTok job in Entity Archive and
+  choose *View crawl results*. Three views: profile analysis (group analysis for Facebook groups), post/video/tweet analysis,
+  and individual item details with comments. One shared page; per-platform wording and metrics live in `SPECS`.
+- **Investigation results** (`/hub/case/:caseId`): click a *Completed* case in the Intelligence Hub. Overview (assessment,
+  graded findings, collection volume, timeline, gaps), link analysis chart, cross-platform identity resolution and an
+  evidence log. Cases that are still open keep the case information dialog.

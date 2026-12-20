@@ -1,17 +1,19 @@
 import { Box, ButtonBase, LinearProgress, Stack, Typography } from '@mui/material';
 import { PeopleOutline } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../state/AppContext';
 import type { Case, Tone } from '../types';
 import { Mono, PriorityTag, StatusTag } from './ui';
 
 export const caseTone = (s: Case['status']): Tone => (s === 'Completed' ? 'green' : s === 'In review' ? 'amber' : 'blue');
 
-/** A case on a board; `index` is its position in state.cases, which the details dialog reads. */
+/** A case on a board; `index` is its position in state.cases, which the details dialog reads. Completed cases open their results page. */
 export function CaseCard({ c, index }: { c: Case; index: number }) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   return (
     <ButtonBase
-      onClick={() => dispatch({ type: 'openModal', modal: { type: 'caseview', index } })}
+      onClick={() => (c.status === 'Completed' ? navigate(`/hub/case/${c.id}`) : dispatch({ type: 'openModal', modal: { type: 'caseview', index } }))}
       sx={{
         width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', textAlign: 'left', borderRadius: 1, overflow: 'hidden',
         border: 1, borderColor: 'divider', bgcolor: 'background.paper', transition: 'border-color 110ms', '&:hover': { borderColor: 'primary.main' },

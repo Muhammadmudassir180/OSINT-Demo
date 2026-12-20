@@ -3,7 +3,8 @@ import { Navigate, useNavigate, useParams, Link as RouterLink } from 'react-rout
 import {
   Alert, alpha, Box, Button, ButtonBase, Card, Chip, Grid, InputAdornment, LinearProgress, Link, Stack, TextField, Typography, useTheme,
 } from '@mui/material';
-import { CalendarTodayOutlined, ChevronLeft, Close, DescriptionOutlined, Download, ManageSearch, OpenInNew, Search } from '@mui/icons-material';
+import { CalendarTodayOutlined, ChevronLeft, Close, DescriptionOutlined, Download, Insights, ManageSearch, OpenInNew, Search } from '@mui/icons-material';
+import { hasResults } from '../lib/results';
 import { PlatformLogo, SocialAvatar } from '../components/brand';
 import { ArchiveStats } from '../components/ArchiveStats';
 import { EmptyState, Mono, PageHeader, Reveal, StatusTag } from '../components/ui';
@@ -233,6 +234,9 @@ function JobDetail({ job }: { job: CrawlJob }) {
           </Button>
           <Typography variant="caption" color="tokens.soft">Opens in a new tab. Demo links point to example.com.</Typography>
         </Box>
+        {hasResults(job, p) && (
+          <Button variant="contained" startIcon={<Insights />} onClick={() => navigate(`/archive/${p.platform}/${job.id}`)}>View crawl results</Button>
+        )}
         {job.status === 'In Progress' && (
           <Box sx={{ p: 2, borderRadius: 1, border: 1, borderColor: (t) => alpha(t.palette.warning.main, 0.35), bgcolor: (t) => alpha(t.palette.warning.main, 0.06) }}>
             <Typography variant="body2" sx={{ fontWeight: 600, color: 'warning.main' }}>Crawling in progress · Demo</Typography>
